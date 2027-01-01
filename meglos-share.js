@@ -400,8 +400,12 @@ if (cartWrapper) {
                 priceContainer.appendChild(button);
             }
 
-            button.href = productLink.href;
-            button.textContent = config.buttonText;
+            if (button.href !== productLink.href) {
+                button.href = productLink.href;
+            }
+            if (button.textContent !== config.buttonText) {
+                button.textContent = config.buttonText;
+            }
         });
     }
 
@@ -435,7 +439,23 @@ if (cartWrapper) {
      */
     let timer;
 
-    const observer = new MutationObserver(function () {
+    const offerSelector = '.up-container, .up-product, [data-product-offer-type]';
+
+    function concernsOffer(record) {
+        const target = record.target.nodeType === 1
+            ? record.target
+            : record.target.parentElement;
+
+        if (target && target.closest(offerSelector)) return true;
+
+        return Array.from(record.addedNodes).some(node =>
+            node.nodeType === 1 &&
+            (node.matches(offerSelector) || node.querySelector(offerSelector))
+        );
+    }
+
+    const observer = new MutationObserver(function (records) {
+        if (!records.some(concernsOffer)) return;
 
         clearTimeout(timer);
 
